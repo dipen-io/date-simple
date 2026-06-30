@@ -1,0 +1,516 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>A Question for You</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --ink:    #1a1118;
+    --blush:  #f2c4ce;
+    --rose:   #c9697b;
+    --wine:   #7b2d42;
+    --cream:  #fdf6f0;
+    --gold:   #d4a853;
+    --dim:    #5c4555;
+  }
+
+  html { font-size: 16px; }
+
+  body {
+    background: var(--ink);
+    color: var(--cream);
+    font-family: 'DM Sans', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* ── Stars background ── */
+  .stars {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
+    overflow: hidden;
+  }
+  .star {
+    position: absolute;
+    border-radius: 50%;
+    background: white;
+    animation: twinkle var(--d, 3s) ease-in-out infinite var(--delay, 0s);
+  }
+  @keyframes twinkle {
+    0%, 100% { opacity: 0.15; transform: scale(1); }
+    50%       { opacity: 0.9;  transform: scale(1.4); }
+  }
+
+  /* ── Petals ── */
+  .petal-layer {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
+  }
+  .petal {
+    position: absolute;
+    font-size: 1.1rem;
+    opacity: 0;
+    animation: fall var(--fd, 8s) linear infinite var(--fdelay, 0s);
+  }
+  @keyframes fall {
+    0%   { transform: translateY(-40px) rotate(0deg);  opacity: 0; }
+    10%  { opacity: 0.7; }
+    90%  { opacity: 0.4; }
+    100% { transform: translateY(110vh) rotate(360deg); opacity: 0; }
+  }
+
+  /* ── Page layout ── */
+  .page {
+    position: relative;
+    z-index: 1;
+    max-width: 420px;
+    margin: 0 auto;
+    padding: 0 24px 60px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    min-height: 100vh;
+  }
+
+  /* ── Top eyebrow ── */
+  .eyebrow {
+    margin-top: 52px;
+    font-size: 0.7rem;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--gold);
+    font-weight: 500;
+    animation: fadeUp 0.9s ease both 0.2s;
+  }
+
+  /* ── Big headline ── */
+  .headline {
+    margin-top: 18px;
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(2.6rem, 10vw, 3.4rem);
+    font-weight: 700;
+    line-height: 1.1;
+    text-align: center;
+    color: var(--cream);
+    animation: fadeUp 1s ease both 0.45s;
+  }
+  .headline em {
+    font-style: italic;
+    color: var(--blush);
+  }
+
+  /* ── Heart pulse ── */
+  .heart-wrap {
+    margin-top: 36px;
+    font-size: 3.2rem;
+    animation: fadeUp 1s ease both 0.7s;
+    display: flex;
+    gap: 10px;
+  }
+  .heart-wrap span {
+    display: inline-block;
+    animation: heartbeat 1.5s ease-in-out infinite;
+  }
+  .heart-wrap span:nth-child(2) { animation-delay: 0.2s; font-size: 2rem; align-self: center; }
+  .heart-wrap span:nth-child(3) { animation-delay: 0.4s; }
+  @keyframes heartbeat {
+    0%, 100% { transform: scale(1); }
+    14%       { transform: scale(1.3); }
+    28%       { transform: scale(1); }
+    42%       { transform: scale(1.15); }
+    70%       { transform: scale(1); }
+  }
+
+  /* ── Divider ── */
+  .divider {
+    margin: 32px 0;
+    width: 100%;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    animation: fadeUp 1s ease both 0.9s;
+  }
+  .divider::before, .divider::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: linear-gradient(to right, transparent, var(--wine), transparent);
+  }
+  .divider-icon { color: var(--rose); font-size: 0.8rem; }
+
+  /* ── Message card ── */
+  .card {
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(242, 196, 206, 0.15);
+    border-radius: 20px;
+    padding: 28px 26px;
+    text-align: center;
+    backdrop-filter: blur(10px);
+    animation: fadeUp 1s ease both 1.1s;
+  }
+  .card p {
+    font-size: 1rem;
+    line-height: 1.75;
+    color: rgba(253,246,240,0.82);
+    font-weight: 300;
+  }
+  .card p strong {
+    color: var(--blush);
+    font-weight: 500;
+  }
+
+  /* ── Big ask ── */
+  .ask {
+    margin-top: 44px;
+    text-align: center;
+    animation: fadeUp 1s ease both 1.4s;
+  }
+  .ask-sub {
+    font-size: 0.72rem;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--dim);
+    margin-bottom: 10px;
+  }
+  .ask-q {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(1.6rem, 7vw, 2rem);
+    font-weight: 400;
+    font-style: italic;
+    color: var(--cream);
+    line-height: 1.3;
+  }
+  .ask-q span {
+    color: var(--blush);
+    font-weight: 700;
+    font-style: normal;
+  }
+
+  /* ── Buttons ── */
+  .btns {
+    margin-top: 36px;
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    animation: fadeUp 1s ease both 1.7s;
+  }
+  .btn {
+    width: 100%;
+    padding: 17px 24px;
+    border: none;
+    border-radius: 14px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 1rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: transform 0.18s ease, box-shadow 0.18s ease, background 0.2s;
+    position: relative;
+    overflow: hidden;
+  }
+  .btn:active { transform: scale(0.97); }
+
+  .btn-yes {
+    background: linear-gradient(135deg, var(--rose) 0%, var(--wine) 100%);
+    color: white;
+    box-shadow: 0 8px 30px rgba(201,105,123,0.35);
+    letter-spacing: 0.03em;
+  }
+  .btn-yes:hover {
+    box-shadow: 0 12px 40px rgba(201,105,123,0.55);
+    transform: translateY(-2px);
+  }
+  .btn-yes::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, rgba(255,255,255,0.15), transparent);
+    border-radius: inherit;
+  }
+
+  .btn-no {
+    background: transparent;
+    color: var(--dim);
+    border: 1px solid rgba(92,69,85,0.4);
+    font-size: 0.88rem;
+    letter-spacing: 0.02em;
+  }
+  .btn-no:hover { color: var(--blush); border-color: rgba(242,196,206,0.3); }
+
+  /* ── Response screens ── */
+  .response {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    text-align: center;
+    padding: 40px 32px;
+    gap: 20px;
+    background: var(--ink);
+  }
+  .response.active { display: flex; }
+
+  .response-emoji { font-size: 4.5rem; animation: popIn 0.5s cubic-bezier(0.34,1.56,0.64,1) both; }
+  @keyframes popIn {
+    from { transform: scale(0); opacity: 0; }
+    to   { transform: scale(1); opacity: 1; }
+  }
+  .response-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 2.2rem;
+    font-weight: 700;
+    color: var(--blush);
+    animation: fadeUp 0.6s ease both 0.3s;
+  }
+  .response-text {
+    font-size: 1rem;
+    line-height: 1.7;
+    color: rgba(253,246,240,0.75);
+    font-weight: 300;
+    max-width: 320px;
+    animation: fadeUp 0.6s ease both 0.5s;
+  }
+  .response-back {
+    margin-top: 8px;
+    background: none;
+    border: 1px solid rgba(242,196,206,0.25);
+    border-radius: 10px;
+    padding: 12px 28px;
+    color: var(--dim);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.85rem;
+    cursor: pointer;
+    transition: color 0.2s, border-color 0.2s;
+    animation: fadeUp 0.6s ease both 0.7s;
+  }
+  .response-back:hover { color: var(--blush); border-color: rgba(242,196,206,0.4); }
+
+  /* ── Confetti burst ── */
+  .confetti-wrap {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 99;
+  }
+  .conf {
+    position: absolute;
+    width: 8px;
+    height: 8px;
+    border-radius: 2px;
+    opacity: 0;
+  }
+
+  /* ── Footer note ── */
+  /* ── Profile photo ── */
+  .profile-wrap {
+    margin-top: 44px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+    animation: fadeUp 1s ease both 1.25s;
+  }
+  .profile-ring {
+    width: 96px;
+    height: 96px;
+    border-radius: 50%;
+    padding: 3px;
+    background: linear-gradient(135deg, var(--rose), var(--gold), var(--wine));
+    box-shadow: 0 0 28px rgba(201,105,123,0.4);
+  }
+  .profile-ring img {
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    object-fit: cover;
+    display: block;
+    border: 3px solid var(--ink);
+  }
+  .profile-name {
+    font-family: 'Playfair Display', serif;
+    font-size: 1rem;
+    font-style: italic;
+    color: var(--blush);
+    letter-spacing: 0.04em;
+  }
+
+  .footnote {
+    margin-top: 48px;
+    font-size: 0.7rem;
+    color: rgba(92,69,85,0.6);
+    letter-spacing: 0.12em;
+    text-align: center;
+    animation: fadeUp 1s ease both 2s;
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(22px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition: none !important; }
+  }
+</style>
+</head>
+<body>
+
+<!-- Stars -->
+<div class="stars" id="stars"></div>
+
+<!-- Falling petals -->
+<div class="petal-layer" id="petals"></div>
+
+<!-- Confetti -->
+<div class="confetti-wrap" id="confetti"></div>
+
+<!-- Yes response -->
+<div class="response" id="resp-yes">
+  <div class="response-emoji">🥂✨</div>
+  <div class="response-title">She said yes!</div>
+  <p class="response-text">Get ready for the best date ever. You've just made something wonderful possible.</p>
+  <button class="response-back" onclick="closeResp()">← Back to the beginning</button>
+</div>
+
+<!-- No response -->
+<div class="response" id="resp-no">
+  <div class="response-emoji">🌙</div>
+  <div class="response-title">That's okay.</div>
+  <p class="response-text">The stars still look beautiful tonight. Maybe next time the universe lines things up differently.</p>
+  <button class="response-back" onclick="closeResp()">← Try again</button>
+</div>
+
+<!-- Main page -->
+<div class="page" id="main-page">
+
+  <div class="eyebrow">A little something for you</div>
+
+  <h1 class="headline">Hey,<br><em>you.</em></h1>
+
+  <div class="heart-wrap">
+    <span>🌹</span>
+    <span>✦</span>
+    <span>🌹</span>
+  </div>
+
+  <!-- 📸 Replace src below with your own photo to personalise -->
+  <div class="profile-wrap">
+    <div class="profile-ring">
+      <img src="https://res.cloudinary.com/dgp9nodsa/image/upload/v1782781171/1782781199890_nmvh7b.jpg"Profile photo">
+    </div>
+    <div class="profile-name">— from me, to you 🌹</div>
+  </div>
+
+  <div class="divider"><span class="divider-icon">◆</span></div>
+
+  <div class="card">
+    <p>
+      There are some people who just <strong>change the energy</strong> of a room when they walk in.<br><br>
+      You're one of them. And I've been thinking — we should probably do something about that.
+    </p>
+  </div>
+
+  <div class="ask">
+    <div class="ask-sub">The question is</div>
+    <div class="ask-q">Will you go on a<br><span>date with me?</span></div>
+  </div>
+
+  <div class="btns">
+    <button class="btn btn-yes" onclick="answer('yes')">
+      Yes, absolutely 🌹
+    </button>
+    <button class="btn btn-no" onclick="answer('no')">
+      Not this time…
+    </button>
+  </div>
+
+  <div class="footnote">made with a little courage &amp; a lot of hope</div>
+</div>
+
+<script>
+/* ── Stars ── */
+const starEl = document.getElementById('stars');
+for (let i = 0; i < 120; i++) {
+  const s = document.createElement('div');
+  s.className = 'star';
+  const size = Math.random() * 2 + 0.5;
+  s.style.cssText = `
+    width:${size}px; height:${size}px;
+    top:${Math.random()*100}%; left:${Math.random()*100}%;
+    --d:${(Math.random()*3+2).toFixed(1)}s;
+    --delay:-${(Math.random()*5).toFixed(1)}s;
+  `;
+  starEl.appendChild(s);
+}
+
+/* ── Petals ── */
+const petalEl = document.getElementById('petals');
+const emojis = ['🌸','🌺','✿','❀'];
+for (let i = 0; i < 18; i++) {
+  const p = document.createElement('div');
+  p.className = 'petal';
+  p.textContent = emojis[i % emojis.length];
+  p.style.cssText = `
+    left:${Math.random()*100}%;
+    --fd:${(Math.random()*8+7).toFixed(1)}s;
+    --fdelay:-${(Math.random()*12).toFixed(1)}s;
+  `;
+  petalEl.appendChild(p);
+}
+
+/* ── Confetti burst ── */
+function burst() {
+  const wrap = document.getElementById('confetti');
+  wrap.innerHTML = '';
+  const colors = ['#f2c4ce','#c9697b','#d4a853','#7b2d42','#ffffff'];
+  for (let i = 0; i < 60; i++) {
+    const c = document.createElement('div');
+    c.className = 'conf';
+    c.style.cssText = `
+      left: 50%; top: 50%;
+      background: ${colors[i % colors.length]};
+      animation: conf${i} 1.2s ease-out forwards;
+    `;
+    const angle = Math.random() * 360;
+    const dist = 120 + Math.random() * 200;
+    const dx = Math.cos(angle * Math.PI / 180) * dist;
+    const dy = Math.sin(angle * Math.PI / 180) * dist;
+    const styleEl = document.createElement('style');
+    styleEl.textContent = `
+      @keyframes conf${i} {
+        0%   { opacity:1; transform: translate(-50%,-50%) translate(0,0) rotate(0deg); }
+        100% { opacity:0; transform: translate(-50%,-50%) translate(${dx}px,${dy}px) rotate(${Math.random()*720}deg); }
+      }
+    `;
+    document.head.appendChild(styleEl);
+    wrap.appendChild(c);
+  }
+}
+
+/* ── Answers ── */
+function answer(type) {
+  if (type === 'yes') {
+    burst();
+    setTimeout(() => document.getElementById('resp-yes').classList.add('active'), 200);
+  } else {
+    document.getElementById('resp-no').classList.add('active');
+  }
+}
+
+function closeResp() {
+  document.querySelectorAll('.response').forEach(r => r.classList.remove('active'));
+}
+</script>
+</body>
+</html>
